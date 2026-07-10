@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Register</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+  :root{
+    --ink:#1C2321;
+    --paper:#F7F4EC;
+    --paper-raised:#FFFFFF;
+    --line:#D9D2C1;
+    --line-strong:#B9AF98;
+
+    --present:#4C7A57;      --present-bg:#E4EDE3;
+    --late:#B7862C;         --late-bg:#F3E9D4;
+    --leave:#3E6B8A;        --leave-bg:#DEE8EE;
+    --halfday:#7A5285;      --halfday-bg:#EBE0EC;
+    --prp:#A6432B;          --prp-bg:#F1DDD6;
+
+    --unmarked:#9C9483;
+    --unmarked-bg:#EFEBE0;
+    --accent:#7A2E2A;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'IBM Plex Sans',sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+
+  .wrap{max-width:1040px;margin:0 auto;padding:28px 20px 80px;}
+
+  .masthead{
+    display:flex;justify-content:space-between;align-items:flex-end;
+    border-bottom:2.5px solid var(--ink);
+    padding-bottom:14px;margin-bottom:14px;
+    flex-wrap:wrap;gap:12px;
+  }
+  .masthead h1{
+    font-family:'Fraunces',serif;
+    font-weight:700;
+    font-size:34px;
+    letter-spacing:-0.01em;
+    margin:0;
+    line-height:1;
+  }
+  .date-block{
+    font-family:'IBM Plex Mono',monospace;
+    text-align:right;
+  }
+  .date-block input[type=date]{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:19px;
+    font-weight:600;
+    background:none;
+    border:none;
+    color:var(--ink);
+    cursor:pointer;
+    padding:2px 0;
+  }
+  .date-block .dow{
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.1em;
+    color:var(--unmarked);
+  }
+
+  /* ---- Batch bar ---- */
+  .batch-bar{
+    display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+    margin-bottom:18px;
+    padding:10px 12px;
+    background:var(--paper-raised);
+    border:1px solid var(--line);
+    border-radius:4px;
+  }
+  .batch-bar .batch-label{
+    font-size:10.5px;text-transform:uppercase;letter-spacing:0.1em;
+    color:var(--unmarked);flex-shrink:0;
+  }
+  .batch-select{
+    font-family:'IBM Plex Sans',sans-serif;
+    font-size:15px;font-weight:600;
+    padding:6px 8px;
+    border:1.5px solid var(--line-strong);
+    border-radius:3px;
+    background:var(--paper);
+    color:var(--ink);
+    max-width:220px;
+    flex:1 1 auto;
+    min-width:100px;
+  }
+  .batch-input-inline{
+    font-family:'IBM Plex Sans',sans-serif;
+    font-size:15px;font-weight:600;
+    padding:6px 8px;
+    border:1.5px solid var(--ink);
+    border-radius:3px;
+    background:var(--paper-raised);
+    flex:1 1 auto;
+    min-width:140px;
+  }
+  .batch-bar .icon-btn{font-size:14px;padding:6px 9px;}
+  .batch-bar .spacer{flex:1;}
+  .batch-count{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;color:var(--unmarked);
+  }
+
+  .tabs{display:flex;gap:4px;margin-bottom:20px;}
+  .tab-btn{
+    font-family:'IBM Plex Sans',sans-serif;
+    font-size:13px;font-weight:600;
+    letter-spacing:0.03em;
+    background:none;border:1.5px solid var(--line-strong);
+    color:var(--ink);
+    padding:8px 16px;
+    cursor:pointer;
+    border-radius:3px;
+  }
+  .tab-btn.active{
+    background:var(--ink);
+    color:var(--paper);
+    border-color:var(--ink);
+  }
+
+  .legend{
+    display:flex;flex-wrap:wrap;gap:14px;
+    font-size:11px;color:var(--unmarked);
+    margin:0 0 18px;
+  }
+  .legend span{display:inline-flex;align-items:center;gap:5px;}
+  .legend .dot{width:8px;height:8px;border-radius:50%;display:inline-block;}
+
+  .summary{
+    display:grid;grid-template-columns:repeat(6,1fr);
+    gap:1px;background:var(--line);
+    border:1px solid var(--line);
+    margin-bottom:22px;
+  }
+  .summary .cell{
+    background:var(--paper-raised);
+    padding:12px 10px;
+  }
+  .summary .num{
+    font-family:'Fraunces',serif;
+    font-size:24px;font-weight:600;line-height:1;
+  }
+  .summary .lbl{
+    font-size:10px;text-transform:uppercase;letter-spacing:0.06em;
+    color:var(--unmarked);margin-top:6px;
+  }
+  .summary .cell.present .num{color:var(--present);}
+  .summary .cell.leave .num{color:var(--leave);}
+  .summary .cell.late .num{color:var(--late);}
+  .summary .cell.halfday .num{color:var(--halfday);}
+  .summary .cell.prp .num{color:var(--prp);}
+
+  .roster-toolbar{
+    display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center;
+  }
+  .roster-toolbar input[type=text]{
+    flex:1;min-width:180px;
+    font-family:'IBM Plex Sans',sans-serif;
+    font-size:14px;
+    padding:9px 12px;
+    border:1.5px solid var(--line-strong);
+    border-radius:3px;
+    background:var(--paper-raised);
+  }
+  .btn{
+    font-family:'IBM Plex Sans',sans-serif;
+    font-size:13px;font-weight:600;
+    padding:9px 16px;
+    border-radius:3px;
+    border:1.5px solid var(--ink);
+    background:var(--ink);
+    color:var(--paper);
+    cursor:pointer;
+  }
+  .btn.ghost{background:none;color:var(--ink);}
+  .btn.small{padding:5px 10px;font-size:12px;}
+  .btn:disabled{opacity:0.4;cursor:default;}
+
+  .roster{
+    border-top:1.5px solid var(--ink);
+  }
+  .roster-row{
+    display:flex;align-items:center;gap:12px;
+    padding:12px 4px;
+    border-bottom:1px solid var(--line);
+    flex-wrap:wrap;
+  }
+  .roster-row .idx{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;color:var(--unmarked);
+    width:26px;flex-shrink:0;
+  }
+  .roster-row .name{
+    flex:1 1 140px;font-size:15px;font-weight:500;
+    min-width:120px;
+  }
+  .stamp-group{display:flex;gap:5px;flex-wrap:wrap;}
+  .stamp{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px;font-weight:600;
+    text-transform:uppercase;letter-spacing:0.05em;
+    padding:7px 10px;
+    border-radius:3px;
+    border:1.5px solid var(--line-strong);
+    background:var(--paper-raised);
+    color:var(--unmarked);
+    cursor:pointer;
+    transition:transform 0.06s ease;
+    white-space:nowrap;
+  }
+  .stamp:active{transform:scale(0.96);}
+  .stamp.p.on{background:var(--present-bg);border-color:var(--present);color:var(--present);}
+  .stamp.lv.on{background:var(--leave-bg);border-color:var(--leave);color:var(--leave);}
+  .stamp.l.on{background:var(--late-bg);border-color:var(--late);color:var(--late);}
+  .stamp.hd.on{background:var(--halfday-bg);border-color:var(--halfday);color:var(--halfday);}
+  .stamp.prp.on{background:var(--prp-bg);border-color:var(--prp);color:var(--prp);}
+
+  .row-actions{display:flex;gap:2px;flex-shrink:0;}
+  .icon-btn{
+    background:none;border:none;color:var(--unmarked);
+    cursor:pointer;font-size:15px;line-height:1;padding:5px 6px;
+    border-radius:3px;
+  }
+  .icon-btn:hover{color:var(--ink);background:var(--paper);}
+  .remove-btn:hover{color:var(--prp);}
+  .save-btn{color:var(--present);font-weight:700;}
+  .save-btn:hover{color:var(--present);}
+  .edit-name-input{
+    flex:1 1 140px;min-width:120px;
+    font-family:'IBM Plex Sans',sans-serif;
+    font-size:15px;font-weight:500;
+    padding:6px 8px;
+    border:1.5px solid var(--ink);
+    border-radius:3px;
+    background:var(--paper-raised);
+  }
+
+  .empty{
+    padding:40px 10px;text-align:center;color:var(--unmarked);
+    font-size:14px;
+  }
+  .empty b{color:var(--ink);}
+
+  .history-table{width:100%;border-collapse:collapse;font-size:13px;}
+  .history-table th{
+    text-align:left;font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px;text-transform:uppercase;letter-spacing:0.06em;
+    color:var(--unmarked);font-weight:600;
+    padding:8px 8px;border-bottom:1.5px solid var(--ink);
+  }
+  .history-table td{
+    padding:11px 8px;border-bottom:1px solid var(--line);
+    font-family:'IBM Plex Mono',monospace;
+  }
+  .history-table tr.clickable{cursor:pointer;}
+  .history-table tr.clickable:hover{background:var(--paper-raised);}
+  .pill{
+    display:inline-block;padding:2px 7px;border-radius:10px;
+    font-size:10.5px;font-weight:600;white-space:nowrap;
+  }
+  .pill.p{background:var(--present-bg);color:var(--present);}
+  .pill.lv{background:var(--leave-bg);color:var(--leave);}
+  .pill.l{background:var(--late-bg);color:var(--late);}
+  .pill.hd{background:var(--halfday-bg);color:var(--halfday);}
+  .pill.prp{background:var(--prp-bg);color:var(--prp);}
+
+  .export-row{display:flex;justify-content:flex-end;margin-bottom:14px;gap:8px;flex-wrap:wrap;}
+
+  .status-msg{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;color:var(--unmarked);
+    margin-top:16px;text-align:center;
+  }
+
+  .loading{padding:60px 0;text-align:center;color:var(--unmarked);font-family:'IBM Plex Mono',monospace;font-size:13px;}
+
+  .no-batch{
+    padding:60px 20px;text-align:center;
+  }
+  .no-batch h2{
+    font-family:'Fraunces',serif;font-size:22px;margin:0 0 8px;
+  }
+  .no-batch p{color:var(--unmarked);font-size:14px;margin:0 0 20px;}
+  .no-batch .create-row{
+    display:flex;gap:8px;justify-content:center;flex-wrap:wrap;max-width:360px;margin:0 auto;
+  }
+  .no-batch input[type=text]{
+    font-family:'IBM Plex Sans',sans-serif;font-size:14px;
+    padding:10px 12px;border:1.5px solid var(--line-strong);border-radius:3px;
+    flex:1;min-width:180px;
+  }
+
+  @media (max-width:600px){
+    .masthead h1{font-size:26px;}
+    .summary{grid-template-columns:repeat(3,1fr);}
+    .stamp{padding:6px 8px;font-size:9.5px;}
+    .roster-row .name{font-size:14px;}
+    .history-table{font-size:11px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <div class="loading">Opening the register…</div>
+</div>
+
+<script>
+const SHARED = true; // all batches, rosters, and attendance are visible to everyone who opens this file
+const BATCHES_KEY = "batches";
+
+const STATUSES = [
+  {code:"p",   label:"Present",  cls:"p"},
+  {code:"lv",  label:"Leave",    cls:"lv"},
+  {code:"l",   label:"Late",     cls:"l"},
+  {code:"hd",  label:"Half Day", cls:"hd"},
+  {code:"prp", label:"PRP",      cls:"prp"}
+];
+const STATUS_MAP = Object.fromEntries(STATUSES.map(s=>[s.code, s]));
+
+let state = {
+  batches: [],           // [{id, name}]
+  currentBatchId: null,
+  roster: [],
+  attendance: {},         // { "YYYY-MM-DD": { personId: statusCode } }
+  loadedDates: new Set(),
+  date: todayStr(),
+  tab: "today",
+  editingId: null,        // person id being renamed
+  batchMode: null,        // null | "add" | "rename"
+  batchDraft: ""
+};
+
+function todayStr(){
+  const d = new Date();
+  const off = d.getTimezoneOffset();
+  const local = new Date(d.getTime() - off*60000);
+  return local.toISOString().slice(0,10);
+}
+
+function dowStr(dateStr){
+  const d = new Date(dateStr + "T00:00:00");
+  return d.toLocaleDateString(undefined,{weekday:'long'});
+}
+
+function formatDateDMY(dateStr){
+  const [y,m,d] = dateStr.split("-");
+  return `${d}/${m}/${y}`;
+}
+
+function uid(){
+  return Math.random().toString(36).slice(2,9);
+}
+
+function currentBatch(){
+  return state.batches.find(b=>b.id===state.currentBatchId) || null;
+}
+
+// ---------- Storage: batches ----------
+
+async function loadBatches(){
+  try{
+    const r = await window.storage.get(BATCHES_KEY, SHARED);
+    state.batches = r ? JSON.parse(r.value) : [];
+  }catch(e){
+    state.batches = [];
+  }
+}
+
+async function saveBatches(){
+  try{
+    await window.storage.set(BATCHES_KEY, JSON.stringify(state.batches), SHARED);
+  }catch(e){ console.error("save batches failed", e); }
+}
+
+// ---------- Storage: roster (per batch) ----------
+
+async function loadRoster(){
+  if(!state.currentBatchId){ state.roster = []; return; }
+  try{
+    const r = await window.storage.get("roster:"+state.currentBatchId, SHARED);
+    state.roster = r ? JSON.parse(r.value) : [];
+  }catch(e){
+    state.roster = [];
+  }
+}
+
+async function saveRoster(){
+  if(!state.currentBatchId) return;
+  try{
+    await window.storage.set("roster:"+state.currentBatchId, JSON.stringify(state.roster), SHARED);
+  }catch(e){ console.error("save roster failed", e); }
+}
+
+// ---------- Storage: attendance (per batch, per date) ----------
+
+function attendanceKey(dateStr){
+  return `attendance:${state.currentBatchId}:${dateStr}`;
+}
+
+async function loadAttendanceFor(dateStr){
+  if(state.loadedDates.has(dateStr)) return;
+  try{
+    const r = await window.storage.get(attendanceKey(dateStr), SHARED);
+    state.attendance[dateStr] = r ? JSON.parse(r.value) : {};
+  }catch(e){
+    state.attendance[dateStr] = {};
+  }
+  state.loadedDates.add(dateStr);
+}
+
+async function saveAttendanceFor(dateStr){
+  try{
+    await window.storage.set(attendanceKey(dateStr), JSON.stringify(state.attendance[dateStr]||{}), SHARED);
+  }catch(e){ console.error("save attendance failed", e); }
+}
+
+async function loadAllHistoryDates(){
+  if(!state.currentBatchId) return [];
+  try{
+    const prefix = `attendance:${state.currentBatchId}:`;
+    const r = await window.storage.list(prefix, SHARED);
+    const dates = (r && r.keys) ? r.keys.map(k=>k.replace(prefix,"")) : [];
+    dates.sort().reverse();
+    for(const d of dates){ await loadAttendanceFor(d); }
+    return dates;
+  }catch(e){
+    return [];
+  }
+}
+
+// ---------- Batch switching / creation / rename / delete ----------
+
+async function switchBatch(id){
+  state.currentBatchId = id;
+  state.roster = [];
+  state.attendance = {};
+  state.loadedDates = new Set();
+  state.editingId = null;
+  state.batchMode = null;
+  await loadRoster();
+  if(state.currentBatchId) await loadAttendanceFor(state.date);
+  render();
+}
+
+async function createBatch(name){
+  const trimmed = name.trim();
+  if(!trimmed) return;
+  const batch = {id: uid(), name: trimmed};
+  state.batches.push(batch);
+  await saveBatches();
+  state.batchMode = null;
+  state.batchDraft = "";
+  await switchBatch(batch.id);
+}
+
+async function renameBatch(id, name){
+  const trimmed = name.trim();
+  if(!trimmed) return;
+  const b = state.batches.find(x=>x.id===id);
+  if(b) b.name = trimmed;
+  await saveBatches();
+  state.batchMode = null;
+  render();
+}
+
+async function deleteBatch(id){
+  const b = state.batches.find(x=>x.id===id);
+  if(!b) return;
+  if(!confirm(`Delete batch "${b.name}"? This removes its roster and all attendance history. This cannot be undone.`)) return;
+  try{
+    await window.storage.delete("roster:"+id, SHARED);
+  }catch(e){}
+  try{
+    const prefix = `attendance:${id}:`;
+    const r = await window.storage.list(prefix, SHARED);
+    const keys = (r && r.keys) ? r.keys : [];
+    for(const k of keys){
+      try{ await window.storage.delete(k, SHARED); }catch(e){}
+    }
+  }catch(e){}
+  state.batches = state.batches.filter(x=>x.id!==id);
+  await saveBatches();
+  const next = state.batches.length ? state.batches[0].id : null;
+  await switchBatch(next);
+}
+
+// ---------- Attendance logic ----------
+
+function statusCounts(dateStr){
+  const rec = state.attendance[dateStr] || {};
+  const counts = {p:0, lv:0, l:0, hd:0, prp:0, u:0};
+  for(const person of state.roster){
+    const s = rec[person.id];
+    if(s && counts.hasOwnProperty(s)) counts[s]++;
+    else counts.u++;
+  }
+  counts.total = state.roster.length;
+  return counts;
+}
+
+async function setStatus(personId, status){
+  if(!state.attendance[state.date]) state.attendance[state.date] = {};
+  const cur = state.attendance[state.date][personId];
+  const next = (cur === status) ? undefined : status;
+  if(next === undefined) delete state.attendance[state.date][personId];
+  else state.attendance[state.date][personId] = next;
+  render();
+  await saveAttendanceFor(state.date);
+}
+
+// ---------- Export ----------
+
+function downloadFile(content, filename, mime){
+  const blob = new Blob([content], {type:mime});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+function downloadCSV(content, filename){ downloadFile(content, filename, "text/csv"); }
+function downloadTXT(content, filename){ downloadFile(content, filename, "text/plain"); }
+
+function toCSV(dateStr){
+  const rec = state.attendance[dateStr] || {};
+  const rows = [["Name","Status","Date"]];
+  for(const person of state.roster){
+    const s = rec[person.id];
+    rows.push([person.name, s ? STATUS_MAP[s].label : "Unmarked", dateStr]);
+  }
+  return rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");
+}
+
+async function exportAllCSV(){
+  const dates = await loadAllHistoryDates();
+  const rows = [["Date","Name","Status"]];
+  for(const d of dates){
+    const rec = state.attendance[d] || {};
+    for(const person of state.roster){
+      const s = rec[person.id];
+      rows.push([d, person.name, s ? STATUS_MAP[s].label : "Unmarked"]);
+    }
+  }
+  const batchName = currentBatch() ? currentBatch().name : "batch";
+  downloadCSV(rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n"), `attendance-${batchName}-full-history.csv`);
+}
+
+function toTXT(dateStr){
+  const rec = state.attendance[dateStr] || {};
+  const c = statusCounts(dateStr);
+  const pad = n => String(n).padStart(2,'0');
+  const lines = [];
+  const batchName = currentBatch() ? currentBatch().name : "";
+
+  lines.push(batchName ? `ATTENDANCE - ${batchName}` : `ATTENDANCE`);
+  lines.push(`Date : ${formatDateDMY(dateStr)}`);
+  lines.push(`TOTAL - ${c.total}`);
+  lines.push(`Present : ${pad(c.p)} | HD : ${pad(c.hd)} | Late : ${pad(c.l)}|`);
+  lines.push(`Leave : ${pad(c.lv)} | PRP : ${pad(c.prp)} | `);
+
+  const groups = [
+    {code:"l",   label:"Late"},
+    {code:"lv",  label:"Leave"},
+    {code:"hd",  label:"Half Day"},
+    {code:"prp", label:"PRP"}
+  ];
+  for(const g of groups){
+    const names = state.roster.filter(p => rec[p.id] === g.code).map(p => p.name);
+    if(names.length === 0) continue;
+    lines.push(`📌${g.label}`);
+    for(const n of names) lines.push(n);
+  }
+  const unmarked = state.roster.filter(p => !rec[p.id]).map(p => p.name);
+  if(unmarked.length > 0){
+    lines.push(`📌Unmarked`);
+    for(const n of unmarked) lines.push(n);
+  }
+
+  return lines.join("\n");
+}
+
+async function exportAllTXT(){
+  const dates = await loadAllHistoryDates();
+  const blocks = dates.map(d => toTXT(d));
+  const batchName = currentBatch() ? currentBatch().name : "batch";
+  downloadTXT(blocks.join("\n\n" + "—".repeat(30) + "\n\n"), `attendance-${batchName}-full-history.txt`);
+}
+
+// ---------- Rendering ----------
+
+function escapeHTML(s){
+  const d = document.createElement("div");
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+function render(){
+  const app = document.getElementById("app");
+
+  if(state.batches.length === 0 && state.batchMode !== "add"){
+    app.innerHTML = renderNoBatches();
+    attachNoBatchHandlers();
+    return;
+  }
+  if(!state.currentBatchId && state.batches.length){
+    // shouldn't normally happen, but guard
+    state.currentBatchId = state.batches[0].id;
+  }
+
+  if(state.tab === "today"){
+    app.innerHTML = renderMasthead() + renderBatchBar() + renderTabs() + renderToday();
+    attachGlobalHandlers();
+    attachTodayHandlers();
+  } else {
+    app.innerHTML = renderMasthead() + renderBatchBar() + renderTabs() + renderHistoryShell();
+    attachGlobalHandlers();
+    renderHistoryTable();
+  }
+}
+
+function renderMasthead(){
+  return `
+    <div class="masthead">
+      <h1>Register</h1>
+      <div class="date-block">
+        <div class="dow">${dowStr(state.date)}</div>
+        <input type="date" id="date-input" value="${state.date}">
+      </div>
+    </div>
+  `;
+}
+
+function renderBatchBar(){
+  if(state.batchMode === "add"){
+    return `
+      <div class="batch-bar">
+        <span class="batch-label">New batch</span>
+        <input type="text" id="batch-draft-input" class="batch-input-inline" placeholder="e.g. BCT303" maxlength="40" value="${escapeHTML(state.batchDraft)}">
+        <button class="icon-btn save-btn" id="batch-create-save" title="Create batch">✓ Create</button>
+        <button class="icon-btn" id="batch-create-cancel" title="Cancel">✕</button>
+      </div>
+    `;
+  }
+  if(state.batchMode === "rename"){
+    const b = currentBatch();
+    return `
+      <div class="batch-bar">
+        <span class="batch-label">Rename</span>
+        <input type="text" id="batch-draft-input" class="batch-input-inline" maxlength="40" value="${escapeHTML(b?b.name:'')}">
+        <button class="icon-btn save-btn" id="batch-rename-save" title="Save name">✓ Save</button>
+        <button class="icon-btn" id="batch-rename-cancel" title="Cancel">✕</button>
+      </div>
+    `;
+  }
+  const options = state.batches.map(b=>
+    `<option value="${b.id}" ${b.id===state.currentBatchId?'selected':''}>${escapeHTML(b.name)}</option>`
+  ).join("");
+  const c = state.roster.length;
+  return `
+    <div class="batch-bar">
+      <span class="batch-label">Batch</span>
+      <select class="batch-select" id="batch-select">${options}</select>
+      <span class="batch-count">${c} ${c===1?'person':'people'}</span>
+      <div class="spacer"></div>
+      <button class="icon-btn" id="batch-rename-btn" title="Rename this batch">✎ Rename</button>
+      <button class="icon-btn" id="batch-add-btn" title="Add a new batch">＋ New batch</button>
+      <button class="icon-btn" id="batch-delete-btn" title="Delete this batch">🗑 Delete</button>
+    </div>
+  `;
+}
+
+function renderTabs(){
+  return `
+    <div class="tabs">
+      <button class="tab-btn ${state.tab==='today'?'active':''}" data-tab="today">Take attendance</button>
+      <button class="tab-btn ${state.tab==='history'?'active':''}" data-tab="history">History &amp; export</button>
+    </div>
+  `;
+}
+
+function renderLegend(){
+  return `<div class="legend">
+    <span><span class="dot" style="background:var(--present)"></span>Present</span>
+    <span><span class="dot" style="background:var(--leave)"></span>Leave</span>
+    <span><span class="dot" style="background:var(--late)"></span>Late</span>
+    <span><span class="dot" style="background:var(--halfday)"></span>Half Day</span>
+    <span><span class="dot" style="background:var(--prp)"></span>PRP</span>
+  </div>`;
+}
+
+function renderNoBatches(){
+  return `
+    ${renderMasthead()}
+    <div class="no-batch">
+      <h2>No batches yet</h2>
+      <p>Create a batch to start taking attendance — each batch keeps its own roster and history.</p>
+      <div class="create-row">
+        <input type="text" id="first-batch-input" placeholder="Batch name, e.g. BCT303" maxlength="40">
+        <button class="btn" id="first-batch-create">Create batch</button>
+      </div>
+    </div>
+  `;
+}
+
+function attachNoBatchHandlers(){
+  const create = ()=>{
+    const input = document.getElementById("first-batch-input");
+    createBatch(input.value);
+  };
+  document.getElementById("first-batch-create").addEventListener("click", create);
+  document.getElementById("first-batch-input").addEventListener("keydown", (e)=>{
+    if(e.key==="Enter") create();
+  });
+}
+
+function renderToday(){
+  const c = statusCounts(state.date);
+  const rec = state.attendance[state.date] || {};
+
+  let rosterHTML;
+  if(state.roster.length===0){
+    rosterHTML = `<div class="empty">No one on this batch's roster yet.<br><b>Add a name below to get started.</b></div>`;
+  } else {
+    rosterHTML = `<div class="roster">` + state.roster.map((person,i)=>{
+      const s = rec[person.id];
+      const stamps = STATUSES.map(st=>
+        `<button class="stamp ${st.cls} ${s===st.code?'on':''}" data-id="${person.id}" data-status="${st.code}">${st.label}</button>`
+      ).join("");
+      const isEditing = state.editingId === person.id;
+      const nameCell = isEditing
+        ? `<input type="text" class="edit-name-input" id="edit-input-${person.id}" value="${escapeHTML(person.name)}" maxlength="60">`
+        : `<span class="name">${escapeHTML(person.name)}</span>`;
+      const actionBtn = isEditing
+        ? `<button class="icon-btn save-btn" data-save="${person.id}" title="Save name">✓</button>
+           <button class="icon-btn" data-cancel-edit title="Cancel">✕</button>`
+        : `<button class="icon-btn" data-edit="${person.id}" title="Edit name">✎</button>
+           <button class="icon-btn remove-btn" data-remove="${person.id}" title="Remove from roster">🗑</button>`;
+      return `
+        <div class="roster-row">
+          <span class="idx">${String(i+1).padStart(2,'0')}</span>
+          ${nameCell}
+          <div class="stamp-group">${stamps}</div>
+          <div class="row-actions">${actionBtn}</div>
+        </div>`;
+    }).join("") + `</div>`;
+  }
+
+  return `
+    ${renderLegend()}
+    <div class="summary">
+      <div class="cell present"><div class="num">${c.p}</div><div class="lbl">Present</div></div>
+      <div class="cell leave"><div class="num">${c.lv}</div><div class="lbl">Leave</div></div>
+      <div class="cell late"><div class="num">${c.l}</div><div class="lbl">Late</div></div>
+      <div class="cell halfday"><div class="num">${c.hd}</div><div class="lbl">Half Day</div></div>
+      <div class="cell prp"><div class="num">${c.prp}</div><div class="lbl">PRP</div></div>
+      <div class="cell"><div class="num" style="color:var(--unmarked)">${c.u}</div><div class="lbl">Unmarked</div></div>
+    </div>
+    <div class="roster-toolbar">
+      <input type="text" id="new-name" placeholder="Add a name to this batch…" maxlength="60">
+      <button class="btn" id="add-btn">Add</button>
+    </div>
+    ${rosterHTML}
+    <div class="export-row" style="margin-top:18px;">
+      <button class="btn ghost small" id="export-today-txt">Export today (.txt)</button>
+      <button class="btn ghost small" id="export-today">Export today (.csv)</button>
+    </div>
+    <div class="status-msg" id="status-msg">Saved automatically as you mark names.</div>
+  `;
+}
+
+function renderHistoryShell(){
+  return `
+    <div class="export-row">
+      <button class="btn ghost small" id="export-all-txt">Export full history (.txt)</button>
+      <button class="btn ghost small" id="export-all">Export full history (.csv)</button>
+    </div>
+    <div id="history-table-wrap"><div class="loading">Reading past entries…</div></div>
+  `;
+}
+
+async function renderHistoryTable(){
+  const wrap = document.getElementById("history-table-wrap");
+  if(!wrap) return;
+  const dates = await loadAllHistoryDates();
+  if(dates.length===0){
+    wrap.innerHTML = `<div class="empty">No attendance recorded yet for this batch.<br><b>Mark a day, then check back here.</b></div>`;
+    return;
+  }
+  const rows = dates.map(d=>{
+    const c = statusCounts(d);
+    return `
+      <tr class="clickable" data-date="${d}">
+        <td>${d}</td>
+        <td>${dowStr(d)}</td>
+        <td><span class="pill p">${c.p} present</span></td>
+        <td><span class="pill lv">${c.lv} leave</span></td>
+        <td><span class="pill l">${c.l} late</span></td>
+        <td><span class="pill hd">${c.hd} half day</span></td>
+        <td><span class="pill prp">${c.prp} PRP</span></td>
+        <td>${c.u} unmarked</td>
+      </tr>`;
+  }).join("");
+  wrap.innerHTML = `
+    <table class="history-table">
+      <thead><tr><th>Date</th><th>Day</th><th>Present</th><th>Leave</th><th>Late</th><th>Half Day</th><th>PRP</th><th>Unmarked</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <div class="status-msg">Click a row to open that day in the register.</div>
+  `;
+  wrap.querySelectorAll("tr.clickable").forEach(tr=>{
+    tr.addEventListener("click", ()=>{
+      state.date = tr.getAttribute("data-date");
+      state.tab = "today";
+      render();
+    });
+  });
+}
+
+// ---------- Handlers ----------
+
+function attachGlobalHandlers(){
+  document.querySelectorAll("[data-tab]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{ state.tab = btn.getAttribute("data-tab"); render(); });
+  });
+
+  const dateInput = document.getElementById("date-input");
+  if(dateInput){
+    dateInput.addEventListener("change", async (e)=>{
+      state.date = e.target.value;
+      await loadAttendanceFor(state.date);
+      render();
+    });
+  }
+
+  const batchSelect = document.getElementById("batch-select");
+  if(batchSelect){
+    batchSelect.addEventListener("change", (e)=> switchBatch(e.target.value));
+  }
+  const addBtn = document.getElementById("batch-add-btn");
+  if(addBtn){
+    addBtn.addEventListener("click", ()=>{ state.batchMode="add"; state.batchDraft=""; render();
+      const inp=document.getElementById("batch-draft-input"); if(inp) inp.focus();
+    });
+  }
+  const renameBtn = document.getElementById("batch-rename-btn");
+  if(renameBtn){
+    renameBtn.addEventListener("click", ()=>{ state.batchMode="rename"; render();
+      const inp=document.getElementById("batch-draft-input"); if(inp){ inp.focus(); inp.select(); }
+    });
+  }
+  const deleteBtn = document.getElementById("batch-delete-btn");
+  if(deleteBtn){
+    deleteBtn.addEventListener("click", ()=> deleteBatch(state.currentBatchId));
+  }
+  const createSave = document.getElementById("batch-create-save");
+  if(createSave){
+    createSave.addEventListener("click", ()=>{
+      const inp = document.getElementById("batch-draft-input");
+      createBatch(inp.value);
+    });
+  }
+  const createCancel = document.getElementById("batch-create-cancel");
+  if(createCancel){
+    createCancel.addEventListener("click", ()=>{ state.batchMode=null; render(); });
+  }
+  const renameSave = document.getElementById("batch-rename-save");
+  if(renameSave){
+    renameSave.addEventListener("click", ()=>{
+      const inp = document.getElementById("batch-draft-input");
+      renameBatch(state.currentBatchId, inp.value);
+    });
+  }
+  const renameCancel = document.getElementById("batch-rename-cancel");
+  if(renameCancel){
+    renameCancel.addEventListener("click", ()=>{ state.batchMode=null; render(); });
+  }
+  const draftInput = document.getElementById("batch-draft-input");
+  if(draftInput){
+    draftInput.addEventListener("keydown", (e)=>{
+      if(e.key==="Enter"){
+        if(state.batchMode==="add") createBatch(draftInput.value);
+        else if(state.batchMode==="rename") renameBatch(state.currentBatchId, draftInput.value);
+      }
+      if(e.key==="Escape"){ state.batchMode=null; render(); }
+    });
+  }
+
+  const exportAllBtn = document.getElementById("export-all");
+  if(exportAllBtn) exportAllBtn.addEventListener("click", exportAllCSV);
+  const exportAllTxtBtn = document.getElementById("export-all-txt");
+  if(exportAllTxtBtn) exportAllTxtBtn.addEventListener("click", exportAllTXT);
+}
+
+function attachTodayHandlers(){
+  document.getElementById("add-btn").addEventListener("click", addPerson);
+  document.getElementById("new-name").addEventListener("keydown", (e)=>{
+    if(e.key==="Enter") addPerson();
+  });
+  document.querySelectorAll(".stamp").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      setStatus(btn.getAttribute("data-id"), btn.getAttribute("data-status"));
+    });
+  });
+  document.querySelectorAll("[data-remove]").forEach(btn=>{
+    btn.addEventListener("click", async ()=>{
+      const id = btn.getAttribute("data-remove");
+      if(!confirm("Remove this person from the batch? Past attendance records are kept.")) return;
+      state.roster = state.roster.filter(p=>p.id!==id);
+      await saveRoster();
+      render();
+    });
+  });
+  document.querySelectorAll("[data-edit]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      state.editingId = btn.getAttribute("data-edit");
+      render();
+      const input = document.getElementById("edit-input-"+state.editingId);
+      if(input){ input.focus(); input.select(); }
+    });
+  });
+  document.querySelectorAll("[data-cancel-edit]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{ state.editingId = null; render(); });
+  });
+  document.querySelectorAll("[data-save]").forEach(btn=>{
+    btn.addEventListener("click", ()=> saveEditedName(btn.getAttribute("data-save")));
+  });
+  document.querySelectorAll(".edit-name-input").forEach(input=>{
+    input.addEventListener("keydown", (e)=>{
+      if(e.key==="Enter"){ saveEditedName(state.editingId); }
+      if(e.key==="Escape"){ state.editingId = null; render(); }
+    });
+  });
+  document.getElementById("export-today").addEventListener("click", ()=>{
+    downloadCSV(toCSV(state.date), `attendance-${currentBatch()?currentBatch().name:'batch'}-${state.date}.csv`);
+  });
+  document.getElementById("export-today-txt").addEventListener("click", ()=>{
+    downloadTXT(toTXT(state.date), `attendance-${currentBatch()?currentBatch().name:'batch'}-${state.date}.txt`);
+  });
+}
+
+async function saveEditedName(id){
+  const input = document.getElementById("edit-input-"+id);
+  if(!input) return;
+  const name = input.value.trim();
+  if(!name){ input.focus(); return; }
+  const person = state.roster.find(p=>p.id===id);
+  if(person) person.name = name;
+  state.editingId = null;
+  await saveRoster();
+  render();
+}
+
+async function addPerson(){
+  const input = document.getElementById("new-name");
+  const name = input.value.trim();
+  if(!name) return;
+  state.roster.push({id:uid(), name});
+  await saveRoster();
+  input.value = "";
+  render();
+  document.getElementById("new-name").focus();
+}
+
+// ---------- Init ----------
+(async function init(){
+  await loadBatches();
+  if(state.batches.length){
+    state.currentBatchId = state.batches[0].id;
+    await loadRoster();
+    await loadAttendanceFor(state.date);
+  }
+  render();
+})();
+</script>
+</body>
+</html>
